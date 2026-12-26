@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Utiliser Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier les types
+        run: npm run typecheck
+
+      - name: Vérifier le lint
+        run: npm run lint
+
+      - name: Exécuter les tests
+        run: npm test
+
+      - name: Construire l'application
+        run: npm run build
+        env:
+          # Valeurs factices réservées au build CI : aucune requête Supabase n'est effectuée.
+          NEXT_PUBLIC_SUPABASE_URL: https://mauricarnet-ci.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-build-only
+          SUPABASE_SERVICE_ROLE_KEY: ci-build-only
