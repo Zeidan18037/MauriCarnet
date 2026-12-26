@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 async function getUserIdFromJwt(token: string): Promise<number | null> {
   try {
+    const supabaseAdmin = getSupabaseAdmin();
     const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
     if (error || !user) return null;
     const { data: userRow } = await supabaseAdmin

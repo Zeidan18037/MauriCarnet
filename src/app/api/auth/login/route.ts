@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
   let body: any;
@@ -30,6 +30,7 @@ export async function POST(request: Request) {
   }
 
   const authUid = data.user.id;
+  const supabaseAdmin = getSupabaseAdmin();
   const { data: userRow, error: dbError } = await supabaseAdmin
     .from("users")
     .select("id, username, auth_uid, enc_salt")

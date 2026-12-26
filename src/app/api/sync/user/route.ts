@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
   const auth = request.headers.get("Authorization");
   const token = auth?.replace("Bearer ", "");
 
+  const supabaseAdmin = getSupabaseAdmin();
   let userIdFromJwt: number | null = null;
   if (token) {
     try {

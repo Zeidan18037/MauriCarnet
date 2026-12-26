@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
   const auth = request.headers.get("Authorization");
   const token = auth?.replace("Bearer ", "");
 
   if (token) {
+    const supabaseAdmin = getSupabaseAdmin();
     const { error } = await supabaseAdmin.auth.admin.signOut(token);
     if (error) console.error("Erreur déconnexion:", error);
   }

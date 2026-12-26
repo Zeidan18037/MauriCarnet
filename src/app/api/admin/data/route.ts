@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin-guard";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 export async function GET(request: Request) {
   const result = await verifyAdmin(request);
   if ("error" in result) return result.error;
 
+  const supabaseAdmin = getSupabaseAdmin();
   const [produits, clients, transactions, categories] = await Promise.all([
     supabaseAdmin.from("produits").select("*").order("created_at", { ascending: false }),
     supabaseAdmin.from("clients").select("*").order("created_at", { ascending: false }),
