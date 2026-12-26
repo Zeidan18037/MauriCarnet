@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 export async function GET(request: Request) {
   const auth = request.headers.get("Authorization");
@@ -9,6 +9,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ user: null }, { status: 200 });
   }
 
+  const supabaseAdmin = getSupabaseAdmin();
   const { data: { user: authUser }, error } = await supabaseAdmin.auth.getUser(token);
 
   if (error || !authUser) {

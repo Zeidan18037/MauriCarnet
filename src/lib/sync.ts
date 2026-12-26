@@ -1,40 +1,6 @@
-import { getTransactionsNonSynced, marquerSyncede, getProduitsNonSynced, getClientsNonSynced, getCategoriesNonSynced, marquerSyncedeProduit, marquerSyncedeClient, marquerSyncedeCategorie, getUsersPendingSync, updateUserAuthUid } from "./crud";
+import { getTransactionsNonSynced, marquerSyncede, getProduitsNonSynced, getClientsNonSynced, getCategoriesNonSynced, marquerSyncedeProduit, marquerSyncedeClient, marquerSyncedeCategorie } from "./crud";
 import { getValidJwt } from "./refresh";
 import { getDB } from "./db";
-
-export async function syncPendingUsers(): Promise<void> {
-  const pending = await getUsersPendingSync();
-  if (pending.length === 0) return;
-  const jwt = await getValidJwt();
-  if (!jwt) return;
-  for (const u of pending) {
-    const pin = localStorage.getItem(`mauricarnet_pin_${u.username}`);
-    if (!pin) continue;
-    try {
-      const res = await fetch("/api/sync/user", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${jwt}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: u.id,
-          username: u.username,
-          pin,
-          pin_hash: u.pin_hash,
-          enc_salt: u.enc_salt,
-          created_at: u.created_at.toISOString(),
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.auth_uid) {
-          await updateUserAuthUid(u.id!, data.auth_uid);
-        }
-        localStorage.removeItem(`mauricarnet_pin_${u.username}`);
-      }
-    } catch (err) {
-      console.error("Échec sync utilisateur", u.username, err);
-    }
-  }
-}
 
 let isSyncing = false;
 let pendingSync = false;

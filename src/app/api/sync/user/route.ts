@@ -1,19 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { supabaseAdmin } from "@/lib/supabase-server";
-
-const API_TOKEN = process.env.API_SYNC_TOKEN;
-const PUBLIC_TOKEN = process.env.NEXT_PUBLIC_API_SYNC_TOKEN;
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
   const auth = request.headers.get("Authorization");
   const token = auth?.replace("Bearer ", "");
 
-  const validTokens = [API_TOKEN, PUBLIC_TOKEN].filter(Boolean);
-  const hasLegacyToken = token && validTokens.includes(token);
-
+  const supabaseAdmin = getSupabaseAdmin();
   let userIdFromJwt: number | null = null;
-  if (token && !hasLegacyToken) {
+  if (token) {
     try {
       const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
       if (!error && user) {
@@ -27,7 +22,7 @@ export async function POST(request: Request) {
     } catch {}
   }
 
-  if (!hasLegacyToken && !userIdFromJwt) {
+  if (!userIdFromJwt) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 

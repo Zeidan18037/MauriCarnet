@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
   let body: any;
@@ -18,6 +18,7 @@ export async function POST(request: Request) {
 
   const email = `${username.toLowerCase().replace(/\s+/g, "-")}@mauricarnet.app`;
 
+  const supabaseAdmin = getSupabaseAdmin();
   const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
     email,
     password: pin,

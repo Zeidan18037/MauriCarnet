@@ -1,4 +1,4 @@
-const CACHE_NAME = "mauricarnet-v2";
+const CACHE_NAME = "mauricarnet-v3";
 const STATIC_ASSETS = ["/", "/offline"];
 const FETCH_TIMEOUT = 10000;
 
@@ -20,7 +20,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  if (!event.request.url.startsWith(self.location.origin)) return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
@@ -30,8 +31,10 @@ self.addEventListener("fetch", (event) => {
       return fetch(event.request, { signal: controller.signal })
         .then((res) => {
           clearTimeout(timeout);
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          if (res.ok && res.type === "basic") {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
           return res;
         })
         .catch(() => cached ?? caches.match("/offline"));

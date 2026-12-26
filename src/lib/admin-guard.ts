@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "./supabase-server";
+import { getSupabaseAdmin } from "./supabase-server";
 
 export interface AdminSession {
   userId: string;
@@ -21,6 +21,7 @@ export async function verifyAdmin(
     };
   }
 
+  const supabaseAdmin = getSupabaseAdmin();
   const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
 
   if (error || !user) {
