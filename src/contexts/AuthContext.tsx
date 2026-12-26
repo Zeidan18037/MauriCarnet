@@ -8,7 +8,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { registerUser, loginUser, getUsersCount, getSessionTimeout, hashPin } from "@/lib/crud";
+import { loginUser, getUsersCount, getSessionTimeout, hashPin } from "@/lib/crud";
 import { synchroniserUtilisateur, synchroniser } from "@/lib/sync";
 import { pullUserData } from "@/lib/pull";
 import { initKey, clearKey } from "@/lib/crypto";
@@ -243,22 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return err.error || "Erreur lors de l'inscription";
         }
       } catch {
-        // offline — fallback to local
-        try {
-          const u = await registerUser(username, pin);
-          if (u) {
-            localStorage.setItem(`mauricarnet_pin_${username}`, pin);
-            const salt = u.enc_salt || crypto.randomUUID();
-            localStorage.setItem("mauricarnet_enc_salt", salt);
-            setUser(u);
-            localStorage.setItem(SESSION_KEY, JSON.stringify({ ...u, loginTime: Date.now() }));
-            initKey(pin, salt);
-            synchroniserUtilisateur(u.username, pin, u.enc_salt || salt);
-            return null;
-          }
-        } catch (err: any) {
-          return err.message ?? "Erreur lors de l'inscription";
-        }
+        return "Une connexion Internet est requise pour créer un compte";
       }
 
       return null;

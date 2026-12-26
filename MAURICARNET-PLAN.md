@@ -1,3 +1,5 @@
+> **Journal historique.** La feuille de route V1 et les décisions actuelles sont définies par [`MAURICARNET-BIBLE.md`](./MAURICARNET-BIBLE.md). Les étapes ci-dessous décrivent l'ancienne implémentation.
+
 # MauriCarnet — Plan d'exécution & Journal
 
 ## 1. Dépendances & Prérequis

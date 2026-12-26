@@ -1,3 +1,5 @@
+> **Document historique.** Les décisions actuelles sont définies par [`MAURICARNET-BIBLE.md`](./MAURICARNET-BIBLE.md), qui remplace notamment l'ancienne stratégie local-first et le périmètre scoring.
+
 # **DOCUMENT DE RÉFÉRENCE : MAURICARNET (SAAS LOCAL-FIRST)**
 
 ## **1\. VISION DU PROJET**
